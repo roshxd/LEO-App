@@ -6,3 +6,24 @@ __pycache__/
 .env.local
 *.pyc
 serviceAccount*.json
+# Never upload environment files
+.env
+**/.env
+frontend/.env
+# Python virtual environments
+venv/
+**/venv/
+backend/venv/
+backend_experimental/venv/
+
+# Node dependencies
+node_modules/
+**/node_modules/
+frontend/node_modules/
+# Build and temporary files
+build/
+*.log
+
+# Environment files
+.env.*
+!.env.example
