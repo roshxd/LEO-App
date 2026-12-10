@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: 'ss01';
+  }
+  h1, h2, h3 { @apply text-navy; letter-spacing: -0.01em; }
+  button { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid rgba(31, 138, 122, 0.45); outline-offset: 2px; border-radius: 10px; }
+}
+
+@layer components {
+  .card { @apply bg-white rounded-xl2 border border-line shadow-card; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl font-bold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-navy { @apply btn bg-navy text-white hover:bg-navy-600 px-5 h-11; }
+  .btn-teal { @apply btn bg-teal text-white hover:bg-teal-700 px-5 h-11; }
+  .btn-ghost { @apply btn bg-white text-navy border border-line hover:bg-navy-50 px-4 h-10; }
+  .btn-soft { @apply btn bg-navy-50 text-navy hover:bg-[#E2E9F2] px-4 h-9 text-sm; }
+  .field { @apply w-full h-11 rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink placeholder:text-ink-faint outline-none transition focus:border-teal focus:ring-4 focus:ring-teal-50; }
+  .label { @apply block text-[13px] font-bold text-ink mb-1.5; }
+  .chip { @apply inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[12px] font-bold; }
+  .stat-tile { @apply rounded-xl bg-canvas px-3.5 py-3; }
+  .read { @apply font-read; }
+}
+
+/* Child view: big type for reading items */
+.reading-word { font-family: 'Lexend Variable', Lexend, 'Nunito Sans Variable', sans-serif; letter-spacing: 0.01em; }
+
+/* Print: one page summary for the class teacher */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: white; }
+  #root { zoom: 0.8; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+  main { padding: 0 !important; }
+}
+.print-only { display: none; }

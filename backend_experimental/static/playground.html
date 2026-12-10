@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEO Adaptive Lab</title>
+<style>
+  :root { --ink:#1B2A41; --soft:#5B6B80; --line:#E3E8EF; --bg:#F6F8FB; --teal:#0F8B8D; --teal-50:#E6F4F4; --coral:#D9534F; --coral-50:#FBEAEA; --amber:#B7791F; --amber-50:#FDF4E3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 24px 8px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; }
+  header p { margin:0; color:var(--soft); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:16px; padding:8px 24px 32px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding:8px 16px 24px; } header { padding:16px; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .card h2 { font-size:15px; margin:0 0 12px; }
+  label { font-size:12.5px; font-weight:700; color:var(--soft); display:block; margin:10px 0 4px; }
+  input, textarea { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
+  textarea { resize:vertical; min-height:44px; }
+  .reading { font-size:22px; font-weight:600; padding:12px 14px; border-radius:10px; background:var(--teal-50); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; font-weight:700; border:0; border-radius:10px; padding:9px 14px; cursor:pointer; background:var(--ink); color:#fff; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button.teal { background:var(--teal); }
+  .muted { color:var(--soft); font-size:13px; }
+  .words { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .w { padding:4px 8px; border-radius:8px; background:var(--teal-50); font-weight:600; }
+  .w.err { background:var(--coral-50); color:var(--coral); }
+  .w.skip { background:var(--amber-50); color:var(--amber); text-decoration:line-through; }
+  .w.add { background:var(--amber-50); color:var(--amber); }
+  .w small { display:block; font-weight:500; font-size:11.5px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--soft); font-weight:700; }
+  .pat { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .pat b { font-family: ui-monospace, monospace; font-size:13px; }
+  .bar { height:8px; background:var(--line); border-radius:6px; overflow:hidden; margin:8px 0 6px; }
+  .bar span { display:block; height:100%; background:var(--coral); }
+  .sent { padding:10px 0; border-bottom:1px solid var(--line); }
+  .sent:last-child { border-bottom:0; }
+  mark { background:#FFF1B8; border-radius:4px; padding:0 2px; }
+  .drill { background:var(--bg); border-radius:12px; padding:12px; margin-top:10px; }
+  .pairs span { display:inline-block; margin:3px 6px 3px 0; padding:3px 8px; border-radius:8px; background:#fff; border:1px solid var(--line); font-weight:600; }
+  .queue { font-size:12.5px; color:var(--soft); }
+  code { font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LEO Adaptive Lab</h1>
+  <p>Experimental engine: finds mistake patterns and picks the next sentences. No machine learning model.</p>
+  <div class="row" style="margin-left:auto">
+    <input id="learner" value="child-1" style="width:140px" aria-label="Learner id">
+    <button class="ghost" onclick="resetLearner()">Reset learner</button>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>1. Read a sentence</h2>
+      <div class="row">
+        <button class="teal" onclick="startDiagnostic()">Start diagnostic</button>
+        <button class="ghost" onclick="loadPractice()">Get curated practice</button>
+        <span class="queue" id="queue"></span>
+      </div>
+      <label for="expected">Sentence the child sees (you can type your own)</label>
+      <textarea id="expected" class="reading" rows="1">The big dog ran to the park.</textarea>
+      <label for="response">What the child actually read</label>
+      <input id="response" placeholder="e.g. the dig bog ran the bark" onkeydown="if(event.key==='Enter')check()">
+      <div class="row" style="margin-top:10px">
+        <button onclick="check()">Check reading</button>
+        <span class="muted">Leave empty to mark it read perfectly.</span>
+      </div>
+      <div id="result"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>3. Curated practice</h2>
+      <div id="plan" class="muted">Read a few sentences first, then press “Get curated practice”.</div>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>2. Patterns found</h2>
+      <div id="profile" class="muted">No readings yet.</div>
+    </div>
+  </section>
+</main>
+<script>
+const API = location.origin.startsWith('http') ? location.origin : 'http://localhost:5001';
+let queue = [];
+const $ = (id) => document.getElementById(id);
+const learner = () => encodeURIComponent($('learner').value.trim() || 'child-1');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function api(path, body) {
+  const res = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  return res.json();
+}
+function showQueue() {
+  $('queue').textContent = queue.length ? `${queue.length} sentence${queue.length > 1 ? 's' : ''} left in this set` : '';
+}
+function nextFromQueue() {
+  if (!queue.length) return showQueue();
+  const item = queue.shift();
+  $('expected').value = item.text; $('expected').dataset.mode = item.mode;
+  $('response').value = ''; $('response').focus(); showQueue();
+}
+async function startDiagnostic() {
+  const r = await api(`/api/v2/diagnostic?learner=${learner()}&n=8`);
+  queue = r.sentences.map((text) => ({ text, mode: 'assessment' }));
+  nextFromQueue();
+}
+async function check() {
+  const expected = $('expected').value.trim();
+  if (!expected) return;
+  const response = $('response').value.trim() || expected;
+  const r = await api('/api/v2/evaluate', { learner: $('learner').value.trim() || 'child-1', expected, response, mode: $('expected').dataset.mode || 'assessment' });
+  const chips = r.words.map((w) => {
+    if (w.status === 'correct') return `<span class="w">${esc(w.expected)}</span>`;
+    if (w.status === 'omitted') return `<span class="w skip">${esc(w.expected)}<small>skipped</small></span>`;
+    if (w.status === 'inserted') return `<span class="w add">+${esc(w.observed)}<small>added</small></span>`;
+    if (w.status === 'moved') return `<span class="w add">${esc(w.expected)}<small>moved</small></span>`;
+    return `<span class="w err">${esc(w.expected)}<small>read “${esc(w.observed)}”</small></span>`;
+  }).join('');
+  const rows = r.errors.map((e) => `<tr><td><code>${esc(e.feature)}</code></td><td>${esc(e.mode)}</td><td>${esc(e.detail)}</td><td>${esc(e.position || '')}</td></tr>`).join('');
+  $('result').innerHTML = `<div class="words">${chips}</div>` + (rows
+    ? `<table><tr><th>Skill</th><th>What happened</th><th>Detail</th><th>Where</th></tr>${rows}</table>`
+    : '<p class="muted">No mistakes.</p>') + `<p class="muted">Word accuracy ${Math.round(r.accuracy * 100)}% · ${r.observations.length} skill checks recorded</p>`;
+  await refreshProfile();
+  nextFromQueue();
+}
+async function refreshProfile() {
+  const p = await api(`/api/v2/profile/${learner()}`);
+  if (!p.attempts) { $('profile').innerHTML = 'No readings yet.'; return; }
+  const pats = p.patterns.map((x) => `
+    <div class="pat">
+      <b>${esc(x.key)}</b> <span class="muted">${x.level === 'family' ? 'group pattern' : ''}</span>
+      <div class="bar"><span style="width:${Math.round(x.posterior * 100)}%"></span></div>
+      <div class="muted">${x.errors} of ${x.opportunities} failed · estimated error rate ${Math.round(x.posterior * 100)}% (at least ${Math.round(x.lower * 100)}%) · mastery ${(x.mastery ?? 0).toFixed(2)}</div>
+      <div style="margin-top:6px">${esc(x.insight)}</div>
+      ${x.examples.length ? `<div class="muted" style="margin-top:4px">e.g. ${x.examples.map(esc).join(' · ')}</div>` : ''}
+    </div>`).join('');
+  const extra = p.insights.slice(p.patterns.length).map((t) => `<li>${esc(t)}</li>`).join('');
+  $('profile').innerHTML = `<p class="muted">${p.attempts} sentences · word accuracy ${Math.round((p.accuracy || 0) * 100)}% · ${p.skills_tested} skills tested</p>`
+    + (pats || '<p>No reliable pattern yet. A pattern needs at least 2 mistakes and a clearly high error rate.</p>')
+    + (extra ? `<h2 style="margin-top:14px">Across all skills</h2><ul>${extra}</ul>` : '');
+}
+function highlight(text, focus) {
+  const set = new Set(focus);
+  return esc(text).replace(/[A-Za-z']+/g, (w) => (set.has(w.toLowerCase()) ? `<mark>${w}</mark>` : w));
+}
+async function loadPractice() {
+  const plan = await api(`/api/v2/practice/${learner()}?k=5`);
+  queue = plan.sentences.map((s) => ({ text: s.text, mode: 'practice' }));
+  const targets = plan.targets.map((t) => `<li><code>${esc(t.key)}</code> ${esc(t.insight)}</li>`).join('');
+  const sents = plan.sentences.map((s) => `<div class="sent"><div style="font-size:17px;font-weight:600">${highlight(s.text, s.focus_words)}</div><div class="muted">${esc(s.why)} · ${s.source}</div></div>`).join('');
+  const drills = plan.drills.map((d) => `
+    <div class="drill"><b>${esc(d.title)}</b> <span class="muted">(${esc(d.type)} for ${esc(d.pattern)})</span>
+      <div class="muted">${esc(d.instruction)}</div>
+      ${d.pairs ? `<div class="pairs" style="margin-top:6px">${d.pairs.map((p) => `<span>${esc(p[0])} / ${esc(p[1])}</span>`).join('')}</div>` : ''}
+      ${d.words ? `<div class="pairs" style="margin-top:6px">${d.words.map((w) => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
+      ${d.items ? `<ul>${d.items.slice(0, 3).map((i) => `<li>${esc(i.text || i.tiles?.join(' ') || i)}</li>`).join('')}</ul>` : ''}
+    </div>`).join('');
+  $('plan').innerHTML = (targets ? `<p><b>Targets</b></p><ul>${targets}</ul>` : '<p>No weak pattern yet, so this is general practice.</p>')
+    + sents + drills;
+  nextFromQueue();
+}
+async function resetLearner() {
+  await api(`/api/v2/reset/${learner()}`, {});
+  queue = []; showQueue();
+  $('result').innerHTML = ''; $('plan').innerHTML = 'Read a few sentences first, then press “Get curated practice”.';
+  refreshProfile();
+}
+refreshProfile();
+</script>
+</body>
+</html>

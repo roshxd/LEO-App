@@ -1,0 +1,20 @@
+Experiment 1: pattern detection, 300 synthetic children, 2 hidden patterns each
+
+  after diagnostic             recall  87.3%   precision  99.4%   false alarms per child 0.02
+  after 1 practice round       recall  91.5%   precision  96.9%   false alarms per child 0.14
+
+Experiment 2: practice sentence targeting
+  chances to practise the child's weak skills per sentence
+    engine picked  6.86
+    random picked  3.38
+    ratio          2.0x
+
+Experiment 3: a child who mixes up b/d (85%) and learns a little from each practice sentence
+  round   hidden error rate   error rate the engine measured   BKT P(known)
+      0               85.0%                            82.8%           0.05
+      1               69.9%                            79.0%           0.09
+      2               57.6%                            71.8%           0.23
+      3               47.3%                            63.6%           0.40
+      4               38.7%                            52.9%           0.52
+      5               31.8%                            43.5%           0.86
+      6               26.1%                            35.5%           0.98

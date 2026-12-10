@@ -1,0 +1,180 @@
+Synthetic child: reads b/d wrong 80% of the time, drops endings 80% of the time.
+The engine is not told this. It has to find it from the answers.
+------------------------------------------------------------------------
+DIAGNOSTIC: sentences picked to test every skill family
+
+  The pup and the kid played in the yard.
+  read: the pup anb the kib playeb in the yard
+    the pup [and -> anb] the [kid -> kib] [played -> playeb] in the yard
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       d>b (final)
+
+  The boat floats on the lake.
+  read: the doat float on the lake
+    the [boat -> doat] [floats -> float] on the lake
+      - visual:b-d           mirror       b>d (initial)
+      - suffix:s             dropped      -s> (final)
+
+  The bus stops at the corner.
+  read: the dus stop at the corner
+    the [bus -> dus] [stops -> stop] at the corner
+      - visual:b-d           mirror       b>d (initial)
+      - suffix:s             dropped      -s> (final)
+
+  The moon shone bright at night.
+  read: the moon shone dright at night
+    the moon shone [bright -> dright] at night
+      - visual:b-d           mirror       b>d (initial)
+
+  The bat hung upside down.
+  read: the dat hung upsibe bown
+    the [bat -> dat] hung [upside -> upsibe] [down -> bown]
+      - visual:b-d           mirror       b>d (initial)
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       d>b (initial)
+
+  The kite flew high in the sky.
+  read: the kite flew high in the sky
+    the kite flew high in the sky
+      no mistakes
+
+  The black cat slept on the step.
+  read: the dlack cat slept on the step
+    the [black -> dlack] cat slept on the step
+      - visual:b-d           mirror       b>d (initial)
+
+  The queen wore a gold crown.
+  read: the queen wore a golb cron
+    the queen wore a [gold -> golb] [crown -> cron]
+      - visual:b-d           mirror       d>b (final)
+      - vowel_team:ow        reduced      ow>o (medial)
+------------------------------------------------------------------------
+PATTERNS after 8 sentences (word accuracy 73%)
+   * visual:b-d         11/12 failed, error rate 74% (at least 63%), mastery 0.02
+     Mixes up b and d: 11 of 12 times (92%), most often reading d as b.
+   * suffix:s           2/2 failed, error rate 46% (at least 26%), mastery 0.04
+     Leaves off the -s ending 2 of 2 times (100%).
+   > Mistakes grow with word length: 18% on short words, 58% on words with 5 or more letters.
+------------------------------------------------------------------------
+CURATED PRACTICE
+   I like to read books in bed.                     Practises 4 x visual:b-d, 1 x suffix:s  [bank]
+                                                    focus: bed, books, read
+   The duck tossed two red bones.                   Practises 4 x visual:b-d, 1 x suffix:s  [generated]
+                                                    focus: bones, duck, red, tossed
+   The cub licked two dark dolls.                   Practises 4 x visual:b-d, 1 x suffix:s  [generated]
+                                                    focus: cub, dark, dolls, licked
+   The dad kicked two brown caps.                   Practises 4 x visual:b-d, 1 x suffix:s  [generated]
+                                                    focus: brown, caps, dad, kicked
+   The bird grabbed two black mugs.                 Practises 6 x visual:b-d, 1 x suffix:s  [generated]
+                                                    focus: bird, black, grabbed, mugs
+
+   DRILL for visual:b-d: b or d? (minimal_pairs)
+   Read each pair slowly. Trace the first letter with a finger. Then pick the word the grown up says.
+   pairs: bin/din, bid/did, robe/rode, bark/dark, bad/dad, bug/dug
+
+   DRILL for suffix:s: Look at the ending -s (minimal_pairs)
+   Cover the ending with a finger, read the word, then uncover it and read again.
+   pairs: pet/pets, bag/bags, top/tops, book/books, pen/pens, bug/bugs
+------------------------------------------------------------------------
+PRACTICE ROUND 1
+
+  I like to read books in bed.
+  read: i like to reab dooks in deb
+    i like to [read -> reab] [books -> dooks] in [bed -> deb]
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       b>d (initial)
+      - reversal:word        whole_word   bed>deb
+
+  The duck tossed two red bones.
+  read: the buck toss two reb dones
+    the [duck -> buck] [tossed -> toss] two [red -> reb] [bones -> dones]
+      - visual:b-d           mirror       d>b (initial)
+      - suffix:ed            dropped      -ed> (final)
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       b>d (initial)
+
+  The cub licked two dark dolls.
+  read: the cub lickeb two dark bolls
+    the cub [licked -> lickeb] two dark [dolls -> bolls]
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       d>b (initial)
+
+  The dad kicked two brown caps.
+  read: the bab kick two brown caps
+    the [dad -> bab] [kicked -> kick] two brown caps
+      - substitute:word      other        dad>bab
+      - suffix:ed            dropped      -ed> (final)
+
+  The bird grabbed two black mugs.
+  read: the bird graddeb two black mugs
+    the bird [grabbed -> graddeb] two black mugs
+      - visual:b-d           mirror       b>d (medial)
+      - visual:b-d           mirror       b>d (medial)
+      - visual:b-d           mirror       d>b (final)
+------------------------------------------------------------------------
+PATTERNS after 13 sentences (word accuracy 69%)
+   * visual:b-d         21/30 failed, error rate 64% (at least 56%), mastery 0.16
+     Mixes up b and d: 21 of 30 times (70%), most often reading d as b.
+   * suffix             4/12 failed, error rate 29% (at least 18%), mastery 0.77
+     Struggles with word endings in general: 4 mistakes in 12 tries across 2 different ones.
+   > Mistakes grow with word length: 19% on short words, 67% on words with 5 or more letters.
+------------------------------------------------------------------------
+CURATED PRACTICE
+   The crab napped in the brown bed.                Practises 5 x visual:b-d, 1 x suffix  [generated]
+                                                    focus: bed, brown, crab, napped
+   The dog trotted in the red barn.                 Practises 4 x visual:b-d, 1 x suffix  [generated]
+                                                    focus: barn, dog, red, trotted
+   The cub marched to the big shed.                 Practises 4 x visual:b-d, 1 x suffix  [generated]
+                                                    focus: big, cub, marched, shed
+   The dad hopped on the dark street.               Practises 4 x visual:b-d, 1 x suffix  [generated]
+                                                    focus: dad, dark, hopped
+   The bat dashed in the thin pond.                 Practises 4 x visual:b-d, 1 x suffix  [generated]
+                                                    focus: bat, dashed, pond
+
+   DRILL for visual:b-d: b or d? (minimal_pairs)
+   Read each pair slowly. Trace the first letter with a finger. Then pick the word the grown up says.
+   pairs: cob/cod, bid/did, bash/dash, dab/dad, bark/dark, web/wed
+
+   DRILL for suffix:ed: Look at the ending -ed (minimal_pairs)
+   Cover the ending with a finger, read the word, then uncover it and read again.
+   pairs: kick/kicked, dash/dashed, walk/walked, fix/fixed, hug/hugged, drop/dropped
+------------------------------------------------------------------------
+PRACTICE ROUND 2
+
+  The crab napped in the brown bed.
+  read: the crab nap in the brown bed
+    the crab [napped -> nap] in the brown bed
+      - suffix:ed            dropped      -ed> (final)
+
+  The dog trotted in the red barn.
+  read: the bog trotteb in the reb darn
+    the [dog -> bog] [trotted -> trotteb] in the [red -> reb] [barn -> darn]
+      - visual:b-d           mirror       d>b (initial)
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       b>d (initial)
+
+  The cub marched to the big shed.
+  read: the cub marcheb to the dig sheb
+    the cub [marched -> marcheb] to the [big -> dig] [shed -> sheb]
+      - visual:b-d           mirror       d>b (final)
+      - visual:b-d           mirror       b>d (initial)
+      - visual:b-d           mirror       d>b (final)
+
+  The dad hopped on the dark street.
+  read: the dad hoppeb on the dark street
+    the dad [hopped -> hoppeb] on the dark street
+      - visual:b-d           mirror       d>b (final)
+
+  The bat dashed in the thin pond.
+  read: the bat dashed in the thin pond
+    the bat dashed in the thin pond
+      no mistakes
+------------------------------------------------------------------------
+PATTERNS after 15 sentences (word accuracy 71%)
+   * visual:b-d         24/45 failed, error rate 50% (at least 43%), mastery 0.98
+     Mixes up b and d: 24 of 45 times (53%), most often reading d as b.
+   * suffix:ed          3/9 failed, error rate 28% (at least 16%), mastery 0.97
+     Leaves off the -ed ending 3 of 9 times (33%).
+   > Mistakes grow with word length: 18% on short words, 62% on words with 5 or more letters.
